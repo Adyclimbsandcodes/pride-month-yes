@@ -1,0 +1,161 @@
+#include <cs50.h>
+#include <stdio.h>
+
+long submitNumber(long CC);
+int everyOtherDigit(long card);
+long removeLastDigit(long card);
+int addDigits(int product);
+int multiplier(int digit);
+int doubleEveryOtherDigit(long card);
+int sumChecker(long card);
+void cardType(long card, int sumcheck);
+int visa(long card);
+int mastercard(long card);
+int amex(long card);
+
+long ThirteenDigits = 1000000000000;
+long FifteenDigits =  100000000000000;
+long FourteenDigits = 10000000000000;
+long SixteenDigits =  1000000000000000;
+
+int main(void)
+{
+    long CC = 0;
+    long card = submitNumber(CC);
+    int sumcheck = sumChecker(card);
+    cardType(card, sumcheck);
+}
+// validate user entry
+long submitNumber(long card)
+{
+    // prompt user for credit card number
+    card = get_long("input credit card please: ");
+    while (card < ThirteenDigits)
+    {
+
+        printf("invalid\n");
+        card = get_long("input credit card please: ");
+    }
+    return card;
+}
+// function to add every other digit of card starting from the last one
+int everyOtherDigit(long card)
+{
+    int lastDigit;
+    int sum1 = 0;
+    // add every other digit starting from the last
+    while (card > 0)
+    {
+        lastDigit = card % 10;
+        card = card / 100;
+        // **some kind of sum to collect each % 10 dividend then add together**
+        sum1 = (sum1 + lastDigit);
+    }
+    return sum1;
+}
+// remove the last digit of the card
+long removeLastDigit(long card)
+{
+    long penultimate = card / 10;
+    return penultimate;
+}
+// add the digits of a double digit number together
+int addDigits(int product)
+{
+    int digit1 = product % 10;
+    int digit2 = ((product / 10) % 10);
+    int sum = digit1 + digit2;
+    return sum;
+}
+// multiply a digit from the card by 2 and use another function to get sum of digits of a double
+// digit product
+int multiplier(int lastDigit)
+{
+    int product = lastDigit * 2;
+    int sum = addDigits(product);
+    return sum;
+}
+// combined functions to double and then add every other digit of card starting from the last one
+int doubleEveryOtherDigit(long card)
+{
+    int lastDigit;
+    int sum2 = 0;
+    // multiply everyother digit by two
+    while (card > 0)
+    {
+        lastDigit = card % 10;
+        int sum = multiplier(lastDigit);
+        card = card / 100;
+        // **some kind of sum to collect each % 10 dividend then add together**
+        sum2 = (sum2 + sum);
+    }
+    return sum2;
+}
+// function to sumcheck for validity of the card
+int sumChecker(long card)
+{
+    int sum1 = everyOtherDigit(card);
+    int sum2 = doubleEveryOtherDigit(removeLastDigit(card));
+    int sumcheck = (sum1 + sum2);
+    return sumcheck;
+}
+// check validity for visa card. Must start with 4 and have either 13 or 16 digits
+int visa(long card)
+{
+    int errorVisa = 0;
+    if (card / ThirteenDigits == 4 || card / SixteenDigits == 4)
+    {
+        printf("VISA\n");
+    }
+    else
+    {
+        errorVisa = 1;
+    }
+    return errorVisa;
+}
+// check validity for mastercard. Must start with 51, 52, 53, 54 or 55. Must also have 16 digits
+int mastercard(long card)
+{
+    int errorMastercard = 0;
+    if ((50 < card / FifteenDigits) && (card / FifteenDigits < 56))
+    {
+        printf("MASTERCARD\n");
+    }
+    else
+    {
+        errorMastercard = 1;
+    }
+    return errorMastercard;
+}
+// check validity for amex card. Must start with 34 or 37. Also must have either 15 digits
+int amex(long card)
+{
+    int errorAmex = 0;
+    if ((card / FourteenDigits == 34) || (card / FourteenDigits == 37))
+    {
+        printf("AMEX\n");
+    }
+    else
+    {
+        errorAmex = 1;
+    }
+    return errorAmex;
+}
+// function combining all card type checks and printing invalid
+void cardType(long card, int sumcheck)
+{
+    if (sumcheck % 10 == 0)
+    {
+        int errorVisa = visa(card);
+        int errorMastercard = mastercard(card);
+        int errorAmex = amex(card);
+        if ((errorVisa == 1) && (errorMastercard == 1) && (errorAmex == 1))
+        {
+            printf("INVALID\n");
+        }
+    }
+    else
+    {
+        printf("INVALID\n");
+    }
+}
