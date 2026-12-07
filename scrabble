@@ -1,0 +1,80 @@
+#include <cs50.h>
+#include <stdio.h>
+#include <string.h>
+
+char LetterValue[7][21] = {
+    {'A', 'a', 'E', 'e', 'I', 'i', 'L', 'l', 'N', 'n', 'O', 'o', 'R', 'r', 'S', 's', 'T', 't', 'U', 'u', '\0'},
+    {'D', 'd', 'G', 'g', '\0'},
+    {'B', 'b', 'C', 'c', 'M', 'm', 'P', 'p', '\0'},
+    {'F', 'f', 'H', 'h', 'V', 'v', 'W', 'w', 'Y', 'y', '\0'},
+    {'K', 'k', '\0'},
+    {'J', 'j', 'X', 'x', '\0'},
+    {'Q', 'q', 'Z', 'z', '\0'},
+};
+
+int ScoreValue[7] = {1, 2, 3, 4, 5, 8, 10};
+
+const int N = 2;
+void compareWordValues(int Q, int scores[]);
+int Addition(string words);
+
+int main(int argc, string argv[])
+{
+    // declare an array of strings so player can submit two words that share a variable
+    string words[N];
+    // declare an array of the scores created, each iteration has to be stored somewhere so I can
+    // compare values later
+    int scores[N];
+    // use loop to ask player to submit 2 words
+    for (int i = 0, m = 0; i < N; i++, m++)
+    {
+        words[i] = get_string("player%i: ", i + 1);
+        // submit both words one at a time into this array
+        scores[m] = Addition(words[i]);
+    }
+    compareWordValues(N, scores);
+}
+
+// detrermine the value of each letter in the submitted word
+int Addition(string words)
+{
+    int value = 0;
+    // loop the string as an array of chars to index each one individually
+    for (int i = 0, n = strlen(words); i < n; i++)
+    {
+        // loop over all the letter/score value possibilities
+        for (int j = 0; j < 7; j++)
+        {
+            // simply for readability within the loops I give the current char a variable name
+            char currentLetter = words[i]; // celina - can we move currentLetter outside of this loop so we only have to create this variable once?
+            int letterValuesLength = strlen(LetterValue[j]);
+            // k represents all the char in row j because they vary
+            for (int k = 0; k < letterValuesLength; k++)
+            {
+                if (currentLetter == LetterValue[j][k])
+                {
+                    // both the arrays lettervalue and scorevalue share the same number of rows
+                    value += ScoreValue[j];
+                }
+            }
+        }
+    }
+    // pass this value out of the function and into my scores array
+    return value;
+}
+
+void compareWordValues(int Q, int scores[])
+{
+    if (scores[0] > scores[1])
+    {
+        printf("Player 1 wins!\n");
+    }
+    else if (scores[0] < scores[1])
+    {
+        printf("Player 2 wins!\n");
+    }
+    else
+    {
+        printf("tie!\n");
+    }
+}
